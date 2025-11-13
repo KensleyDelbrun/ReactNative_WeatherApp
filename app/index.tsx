@@ -6,6 +6,7 @@ import {
   ScrollView,
   ActivityIndicator,
   RefreshControl,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -79,14 +80,6 @@ export default function HomeScreen() {
     });
   };
 
-  const formatDate = (timeString: string) => {
-    const date = new Date(timeString);
-    return date.toLocaleDateString('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   const forecast = weatherData.forecast?.forecastday[0];
   const dayHigh = forecast ? Math.round(forecast.day.maxtemp_c) : Math.round(current.temp_c);
   const nightLow = forecast ? Math.round(forecast.day.mintemp_c) : Math.round(current.temp_c);
@@ -95,6 +88,49 @@ export default function HomeScreen() {
   const moonPhase = forecast?.astro.moon_phase || 'N/A';
   const isRaining = current.condition.text.toLowerCase().includes('rain') ||
                     current.condition.text.toLowerCase().includes('shower');
+
+  const weatherDetails = [
+    {
+      icon: Thermometer,
+      label: "High / Low",
+      value: `${dayHigh}°/${nightLow}°`,
+    },
+    {
+      icon: Wind,
+      label: "Wind",
+      value: `${Math.round(current.wind_kph)} km/h`,
+    },
+    {
+      icon: Droplets,
+      label: "Humidity",
+      value: `${current.humidity}%`,
+    },
+    {
+      icon: Thermometer,
+      label: "Dew Point",
+      value: `${Math.round(current.dewpoint_c)}°`,
+    },
+    {
+      icon: Gauge,
+      label: "Pressure",
+      value: `${current.pressure_mb} mb`,
+    },
+    {
+      icon: Sun,
+      label: "UV Index",
+      value: `${current.uv} of 11`,
+    },
+    {
+      icon: Eye,
+      label: "Visibility",
+      value: `${current.vis_km} km`,
+    },
+    {
+      icon: Moon,
+      label: "Moon Phase",
+      value: moonPhase,
+    },
+  ];
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -130,55 +166,18 @@ export default function HomeScreen() {
 
           <SunTimes sunrise={sunrise} sunset={sunset} />
 
-          <View style={styles.detailsGrid}>
-            <WeatherDetail
-              icon={Thermometer}
-              label="High / Low"
-              value={`${dayHigh}°/${nightLow}°`}
-            />
-
-            <WeatherDetail
-              icon={Wind}
-              label="Wind"
-              value={`${Math.round(current.wind_kph)} km/h`}
-            />
-
-            <WeatherDetail
-              icon={Droplets}
-              label="Humidity"
-              value={`${current.humidity}%`}
-            />
-
-            <WeatherDetail
-              icon={Thermometer}
-              label="Dew Point"
-              value={`${Math.round(current.dewpoint_c)}°`}
-            />
-
-            <WeatherDetail
-              icon={Gauge}
-              label="Pressure"
-              value={`${current.pressure_mb} mb`}
-            />
-
-            <WeatherDetail
-              icon={Sun}
-              label="UV Index"
-              value={`${current.uv} of 11`}
-            />
-
-            <WeatherDetail
-              icon={Eye}
-              label="Visibility"
-              value={`${current.vis_km} km`}
-            />
-
-            <WeatherDetail
-              icon={Moon}
-              label="Moon Phase"
-              value={moonPhase}
-            />
-          </View>
+          <FlatList
+            data={weatherDetails}
+            keyExtractor={(item) => item.label}
+            scrollEnabled={false}
+            renderItem={({ item }) => (
+              <WeatherDetail
+                icon={item.icon}
+                label={item.label}
+                value={item.value}
+              />
+            )}
+          />
         </View>
       </ScrollView>
       </LinearGradient>
@@ -250,8 +249,5 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontWeight: '300',
     color: '#333',
-  },
-  detailsGrid: {
-    gap: 0,
   },
 });
